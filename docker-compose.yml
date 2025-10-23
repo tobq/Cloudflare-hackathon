@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  claude-voice-bot:
+    build: .
+    ports:
+      - "8080:8080"  # Backend WebSocket
+      - "3000:3000"  # Frontend
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PORT=8080
+      - NODE_ENV=production
+    volumes:
+      # Mount Claude Code config for authentication persistence
+      - ~/.claude:/root/.claude:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
